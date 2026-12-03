@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · IT Help Desk{% endblock %}
+{% block content %}
+  <h1>{{ title }}</h1>
+  <form method="post">{% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Create user</button>
+  </form>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Tickets{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><p class="eyebrow">SUPPORT CENTER</p><h1>Tickets</h1><p class="muted">Search, filter, and follow up on support requests.</p></div>
+  <a class="button" href="{{ url_for('main.create_ticket') }}">＋ Create ticket</a>
+</section>
+<form class="filter-panel" method="get" action="{{ url_for('main.ticket_list') }}">
+  <div class="search-field"><label for="q">Search tickets</label><input id="q" name="q" type="search" value="{{ search }}" placeholder="Try a title, requester, or keyword"></div>
+  <div><label for="status">Status</label><select id="status" name="status"><option value="">All statuses</option>{% for value in statuses %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+  <div><label for="category">Category</label><select id="category" name="category"><option value="">All categories</option>{% for value in categories %}<option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
+  <button class="button button-secondary filter-button" type="submit">Apply filters</button>
+  {% if search or selected_status or selected_category %}<a class="clear-link" href="{{ url_for('main.ticket_list') }}">Clear</a>{% endif %}
+</form>
+<div class="list-summary"><strong>{{ tickets|length }}</strong> ticket{{ '' if tickets|length == 1 else 's' }} found</div>
+{% if tickets %}
+  <div class="ticket-list">
+  {% for ticket in tickets %}
+    <a class="ticket-card" href="{{ url_for('main.ticket_detail', ticket_id=ticket.id) }}">
+      <div class="ticket-main"><div class="ticket-title-line"><h2>{{ ticket.title }}</h2><span class="badge status-{{ ticket.status|lower|replace(' ', '-') }}">{{ ticket.status }}</span></div><p>{{ ticket.description|truncate(135) }}</p><div class="ticket-meta"><span>#{{ ticket.id }}</span><span>{{ ticket.requester_name }}</span><span>{{ ticket.category }}</span></div></div>
+      <div class="ticket-side"><span class="badge priority-{{ ticket.priority|lower }}">{{ ticket.priority }} priority</span><span class="date-label">Updated {{ ticket.updated_at.strftime("%b %d, %Y") }}</span></div>
+    </a>
+  {% endfor %}
+  </div>
+{% else %}
+  <section class="empty-state"><div class="empty-icon">◎</div><h2>No tickets found</h2><p>{% if search or selected_status or selected_category %}Try changing your search or filters.{% else %}Create a ticket to get help from the IT team.{% endif %}</p>{% if not (search or selected_status or selected_category) %}<a class="button" href="{{ url_for('main.create_ticket') }}">Create your first ticket</a>{% endif %}</section>
+{% endif %}
+{% endblock %}

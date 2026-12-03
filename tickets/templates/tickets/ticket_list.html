@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Tickets · IT Help Desk{% endblock %}
+{% block content %}
+  <h1>{% if user.role == "requester" %}My tickets{% elif user.role == "agent" %}Assigned tickets{% else %}All tickets{% endif %}</h1>
+  {% if not tickets %}<p>No tickets to show.</p>{% endif %}
+  <ul>
+    {% for ticket in tickets %}
+      <li>
+        <a href="{% url 'ticket-detail' ticket.pk %}">#{{ ticket.pk }} — {{ ticket.subject }}</a>
+        <span class="muted"> · {{ ticket.get_status_display }} · Updated {{ ticket.updated_at|date:"N j, Y H:i" }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock %}

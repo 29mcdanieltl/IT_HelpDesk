@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A simple IT help desk ticket tracker.">
+  <title>{% block title %}Help Desk{% endblock %} · Campus IT</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('main.ticket_list') }}"><span class="brand-mark">IT</span><span>Campus Help Desk</span></a>
+    <nav aria-label="Main navigation">
+      <a href="{{ url_for('main.ticket_list') }}">All tickets</a>
+      <a class="button button-small" href="{{ url_for('main.create_ticket') }}">+ Create ticket</a>
+    </nav>
+  </header>
+  <main class="page">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list" aria-live="polite">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}" role="status">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">Campus IT Support <span>·</span> Here to help</footer>
+</body>
+</html>

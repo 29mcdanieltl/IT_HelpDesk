@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Ticket #{{ ticket.id }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('main.ticket_list') }}">← All tickets</a>
+<section class="detail-heading">
+  <div><p class="eyebrow">TICKET #{{ ticket.id }} · {{ ticket.category|upper }}</p><h1>{{ ticket.title }}</h1><div class="badge-row"><span class="badge status-{{ ticket.status|lower|replace(' ', '-') }}">{{ ticket.status }}</span><span class="badge priority-{{ ticket.priority|lower }}">{{ ticket.priority }} priority</span></div></div>
+  <a class="button button-secondary" href="{{ url_for('main.edit_ticket', ticket_id=ticket.id) }}">Edit ticket</a>
+</section>
+<div class="detail-layout">
+  <section class="panel description-panel"><div class="section-title"><h2>Request details</h2><span>Submitted {{ ticket.created_at.strftime("%b %d, %Y at %I:%M %p") }}</span></div><p class="description-text">{{ ticket.description }}</p><div class="requester"><div class="avatar">{{ ticket.requester_name[:1]|upper }}</div><div><strong>{{ ticket.requester_name }}</strong><a href="mailto:{{ ticket.requester_email }}">{{ ticket.requester_email }}</a></div></div></section>
+  <aside class="panel info-panel"><h2>Ticket information</h2><dl><div><dt>Status</dt><dd><span class="badge status-{{ ticket.status|lower|replace(' ', '-') }}">{{ ticket.status }}</span></dd></div><div><dt>Priority</dt><dd><span class="badge priority-{{ ticket.priority|lower }}">{{ ticket.priority }}</span></dd></div><div><dt>Category</dt><dd>{{ ticket.category }}</dd></div><div><dt>Assigned to</dt><dd>{{ ticket.assigned_staff or "Unassigned" }}</dd></div><div><dt>Last updated</dt><dd>{{ ticket.updated_at.strftime("%b %d, %Y") }}</dd></div></dl></aside>
+</div>
+<section class="conversation">
+  <div class="section-title"><div><p class="eyebrow">ACTIVITY</p><h2>Notes &amp; comments <span class="count">{{ ticket.comments|length }}</span></h2></div></div>
+  {% if ticket.comments %}
+    <div class="comment-list">{% for comment in ticket.comments %}<article class="comment"><div class="avatar avatar-small">{{ comment.author_name[:1]|upper }}</div><div class="comment-content"><div class="comment-byline"><strong>{{ comment.author_name }}</strong><time>{{ comment.created_at.strftime("%b %d, %Y at %I:%M %p") }}</time></div><p>{{ comment.body }}</p></div></article>{% endfor %}</div>
+  {% else %}<p class="muted no-comments">No comments yet. Add a note to keep everyone in the loop.</p>{% endif %}
+  <form class="panel comment-form" method="post" action="{{ url_for('main.add_comment', ticket_id=ticket.id) }}">
+    {{ comment_form.hidden_tag() }}<h3>Add a note or comment</h3>
+    <div class="field-grid comment-fields"><div class="field">{{ comment_form.author_name.label }}{{ comment_form.author_name(placeholder="Your name") }}{% for error in comment_form.author_name.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div><div class="field field-full">{{ comment_form.body.label }}{{ comment_form.body(rows="3", placeholder="Share an update or helpful detail...") }}{% for error in comment_form.body.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div></div>
+    {{ comment_form.submit(class="button") }}
+  </form>
+</section>
+{% endblock %}

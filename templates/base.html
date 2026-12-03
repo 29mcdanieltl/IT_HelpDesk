@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}IT Help Desk{% endblock %}</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #202b38; }
+    nav { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; border-bottom: 1px solid #ccd3da; padding-bottom: 1rem; }
+    nav form { margin-left: auto; } main { padding-top: 1rem; }
+    label { display: block; font-weight: 600; margin-top: 1rem; }
+    input, textarea, select, button { font: inherit; padding: .45rem; max-width: 100%; }
+    textarea { width: 100%; box-sizing: border-box; }
+    .message { padding: .6rem; background: #eef5fb; }
+    .panel, li { border: 1px solid #ccd3da; border-radius: 4px; padding: .8rem; margin: .7rem 0; }
+    .muted { color: #586574; }
+    .inline { display: inline-flex; gap: .4rem; align-items: center; }
+    .inline label { margin: 0; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="{% url 'ticket-list' %}">Tickets</a>
+    {% if user.role == "requester" %}<a href="{% url 'ticket-create' %}">New ticket</a>{% endif %}
+    {% if user.role == "admin" %}<a href="{% url 'user-list' %}">Manage users</a>{% endif %}
+    {% if user.is_authenticated %}
+      <span>{{ user.get_full_name|default:user.username }} ({{ user.get_role_display }})</span>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form>
+    {% endif %}
+  </nav>
+  <main>
+    {% for message in messages %}<p class="message">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

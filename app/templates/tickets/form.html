@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('main.ticket_detail', ticket_id=ticket.id) if ticket else url_for('main.ticket_list') }}">← {% if ticket %}Back to ticket{% else %}All tickets{% endif %}</a>
+<section class="form-header"><p class="eyebrow">SUPPORT REQUEST</p><h1>{{ heading }}</h1><p class="muted">{% if ticket %}Update the ticket details, assignment, or status.{% else %}Tell us what you need help with. Required fields are marked.{% endif %}</p></section>
+<form class="panel ticket-form" method="post" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="field-grid">
+    {% for field in [form.title, form.requester_name, form.requester_email, form.category, form.priority, form.status, form.assigned_staff] %}
+      <div class="field {% if field.name == 'title' %}field-full{% endif %}">
+        {{ field.label }}{% if field.name != 'assigned_staff' %}<span class="required" aria-hidden="true"> *</span>{% endif %}
+        {{ field(autocomplete="off" if field.name == "assigned_staff" else None) }}
+        {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        {% if field.description %}<small>{{ field.description }}</small>{% endif %}
+      </div>
+    {% endfor %}
+    <div class="field field-full">{{ form.description.label }}<span class="required" aria-hidden="true"> *</span>{{ form.description(rows="6", placeholder="Describe what happened and what you have tried so far...") }}{% for error in form.description.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>
+  </div>
+  <p class="form-hint"><span class="required">*</span> Required fields</p>
+  <div class="form-actions"><a class="button button-quiet" href="{{ url_for('main.ticket_detail', ticket_id=ticket.id) if ticket else url_for('main.ticket_list') }}">Cancel</a>{{ form.submit(class="button") }}</div>
+</form>
+{% endblock %}

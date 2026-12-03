@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Ticket #{{ ticket.pk }} · IT Help Desk{% endblock %}
+{% block content %}
+  <h1>Ticket #{{ ticket.pk }}: {{ ticket.subject }}</h1>
+  <p><strong>Status:</strong> {{ ticket.get_status_display }}</p>
+  <p><strong>Requester:</strong> {{ ticket.requester }}</p>
+  <p><strong>Assigned agent:</strong> {{ ticket.assigned_agent|default:"Unassigned" }}</p>
+  <section class="panel"><p>{{ ticket.description|linebreaksbr }}</p><p class="muted">Created {{ ticket.created_at|date:"N j, Y H:i" }}</p></section>
+
+  {% if assignment_form %}
+    <h2>Assignment</h2>
+    <form method="post" action="{% url 'ticket-assign' ticket.pk %}">{% csrf_token %}
+      {{ assignment_form.as_p }}
+      <button type="submit">Save assignment</button>
+    </form>
+  {% endif %}
+
+  {% if status_form %}
+    <h2>Update status</h2>
+    <form method="post" action="{% url 'ticket-status' ticket.pk %}">{% csrf_token %}
+      {{ status_form.as_p }}
+      <button type="submit">Update status</button>
+    </form>
+  {% elif can_reopen %}
+    <form method="post" action="{% url 'ticket-status' ticket.pk %}">{% csrf_token %}
+      <input type="hidden" name="status" value="reopened">
+      <button type="submit">Reopen ticket</button>
+    </form>
+  {% endif %}
+
+  <h2>Conversation</h2>
+  {% for comment in comments %}
+    <article class="panel">
+      <strong>{{ comment.author }}</strong>
+      <span class="muted"> · {{ comment.created_at|date:"N j, Y H:i" }}</span>
+      <p>{{ comment.body|linebreaksbr }}</p>
+    </article>
+  {% empty %}
+    <p>No comments yet.</p>
+  {% endfor %}
+  {% if comment_form %}
+    <h3>Add a comment</h3>
+    <form method="post" action="{% url 'comment-create' ticket.pk %}">{% csrf_token %}
+      {{ comment_form.as_p }}
+      <button type="submit">Post comment</button>
+    </form>
+  {% endif %}
+{% endblock %}

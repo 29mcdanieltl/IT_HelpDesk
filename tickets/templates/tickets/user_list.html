@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Manage users · IT Help Desk{% endblock %}
+{% block content %}
+  <h1>Manage users</h1>
+  <p><a href="{% url 'user-create' %}">Create user</a></p>
+  <ul>
+    {% for managed_user in users %}
+      <li>
+        <strong>{{ managed_user.get_full_name|default:managed_user.username }}</strong>
+        — {{ managed_user.email|default:"No email" }} — {{ managed_user.get_role_display }}
+        — {% if managed_user.is_active %}Active{% else %}Inactive{% endif %}
+        {% if managed_user.is_active and not managed_user.is_superuser and managed_user.pk != user.pk %}
+          <form class="inline" method="post" action="{% url 'user-role' managed_user.pk %}">
+            {% csrf_token %}
+            <label for="role-{{ managed_user.pk }}">Role</label>
+            <select id="role-{{ managed_user.pk }}" name="role">
+              {% for value, label in role_choices %}
+                <option value="{{ value }}" {% if value == managed_user.role %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit">Update</button>
+          </form>
+          <form class="inline" method="post" action="{% url 'user-deactivate' managed_user.pk %}">
+            {% csrf_token %}<button type="submit">Deactivate</button>
+          </form>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock %}
